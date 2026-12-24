@@ -19,11 +19,8 @@ jobs:
           npm install @capacitor/core@8 @capacitor/android@8 @capacitor-community/admob@8
           npm install -D @capacitor/cli@8
           npx cap init "Countryball Legacy" com.mygame.countryball --web-dir www
-          npx cap add android          npx cap add android          ← line 22, waisi hi
-          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml    ← NAYI line
-          sed -i 's#</application>#...  ← purani line, waisi hi
-          cd android                    ← waisi hi
-          ./gradlew assembleDebug       ← waisi hi
+          npx cap add android
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/></application>#' android/app/src/main/AndroidManifest.xml
           cd android
           ./gradlew assembleDebug
