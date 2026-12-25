@@ -86,6 +86,7 @@ jobs:
             cp icon.png app/assets/icon-only.png
             cp icon.png app/assets/icon-foreground.png
             cp icon.png app/assets/icon-background.png
+            command -v convert >/dev/null || { sudo apt-get update && sudo apt-get install -y imagemagick; }
             convert icon.png -resize 900x900 -background '#5ab4ee' -gravity center -extent 2732x2732 app/assets/splash.png
             cp app/assets/splash.png app/assets/splash-dark.png
             cd app
