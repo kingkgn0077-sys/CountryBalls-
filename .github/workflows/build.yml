@@ -112,4 +112,3 @@ jobs:
         with:
           name: countryball-legacy-aab
           path: countryball-legacy.aab
-          
