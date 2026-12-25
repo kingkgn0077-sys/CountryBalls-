@@ -31,18 +31,15 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
 
-      - name: Check inputs and secrets
+      - name: Check inputs
         env:
           ADMOB: ${{ inputs.admob_app_id }}
           VC: ${{ inputs.version_code }}
           VN: ${{ inputs.version_name }}
-          KS: ${{ secrets.KEYSTORE_BASE64 }}
-          KP: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           [[ "$ADMOB" =~ ^ca-app-pub-[0-9]+~[0-9]+$ ]] || { echo "::error::AdMob App ID galat hai (~ wali ID chahiye)"; exit 1; }
           [[ "$VC" =~ ^[0-9]+$ ]] || { echo "::error::version_code sirf number ho"; exit 1; }
           [[ "$VN" =~ ^[0-9.]+$ ]] || { echo "::error::version_name jaise 1.0"; exit 1; }
-          [ -n "$KS" ] && [ -n "$KP" ] || { echo "::error::Secrets KEYSTORE_BASE64 / KEYSTORE_PASSWORD add karo"; exit 1; }
 
       - name: Create Capacitor project
         env:
@@ -95,21 +92,14 @@ jobs:
             echo "::warning::icon.png nahi mila, default Capacitor icon lagega"
           fi
 
-      - name: Build and sign
-        env:
-          KS: ${{ secrets.KEYSTORE_BASE64 }}
-          KP: ${{ secrets.KEYSTORE_PASSWORD }}
+      - name: Build
         run: |
           cd app && npx cap sync android && cd android
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
-          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
-          jarsigner -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KP" -keypass "$KP" \
-            -sigalg SHA256withRSA -digestalg SHA-256 \
-            -signedjar "$GITHUB_WORKSPACE/countryball-legacy.aab" \
-            app/build/outputs/bundle/release/app-release.aab upload
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/countryball-unsigned.aab"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: countryball-legacy-aab
-          path: countryball-legacy.aab
+          name: countryball-unsigned
+          path: countryball-unsigned.aab
